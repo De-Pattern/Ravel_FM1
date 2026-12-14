@@ -705,7 +705,7 @@ typedef struct {
 } wk_t;
 typedef void (*wk_fn)(wk_t *K, int i, int j1, int j2);
 /* (the blocks that do little a sample, and are rarely many: the clocks, the logic, the sequencers' outputs, S&H, CHAOS,
- * CRUSH, EDGE, RUNGLER, TICK; and the two seldom used, BANDS and VOCODER: from the flash, to leave the pool's room to
+ * CRUSH, EDGE, RUNGLER, TICK; the bit blocks; and the two seldom used, BANDS and VOCODER: from the flash, to leave the pool's room to
  * the ones most patches use) */
 #define WK_FLASH __attribute__((noinline))
 #define WK_HEAD \
@@ -2187,7 +2187,7 @@ RV_INL int wrev8(int q)
     q = ((q & 0xCC) >> 2) | ((q & 0x33) << 2);
     return ((q & 0xAA) >> 1) | ((q & 0x55) << 1);
 }
-RV_HOT2 RV_SMALL static void wk_bits(wk_t *K, int i, int j1, int j2)
+WK_FLASH RV_SMALL static void wk_bits(wk_t *K, int i, int j1, int j2)
 {
     WK_HEAD
     {            /* (Drezno) A, plus B, taken into 8 bits and rebuilt: MASK the bits let through; OUT the word, the
@@ -2200,7 +2200,7 @@ RV_HOT2 RV_SMALL static void wk_bits(wk_t *K, int i, int j1, int j2)
         return;
     }
 }
-RV_HOT2 RV_SMALL static void wk_bitop(wk_t *K, int i, int j1, int j2)
+WK_FLASH RV_SMALL static void wk_bitop(wk_t *K, int i, int j1, int j2)
 {
     WK_HEAD
     {            /* (Lipsk) A's bits shifted, turned or masked: AMOUNT how far (or which bits); B moves the shift, or is
@@ -2223,7 +2223,7 @@ RV_HOT2 RV_SMALL static void wk_bitop(wk_t *K, int i, int j1, int j2)
         return;
     }
 }
-RV_HOT2 RV_SMALL static void wk_bitdly(wk_t *K, int i, int j1, int j2)
+WK_FLASH RV_SMALL static void wk_bitdly(wk_t *K, int i, int j1, int j2)
 {
     WK_HEAD
     {            /* (Rostock) A taken as a word each step (RATE, or B's rises), each bit then played SPREAD x its place
@@ -2245,7 +2245,7 @@ RV_HOT2 RV_SMALL static void wk_bitdly(wk_t *K, int i, int j1, int j2)
         return;
     }
 }
-RV_HOT2 RV_SMALL static void wk_bitwave(wk_t *K, int i, int j1, int j2)
+WK_FLASH RV_SMALL static void wk_bitwave(wk_t *K, int i, int j1, int j2)
 {
     WK_HEAD
     {            /* (Jena) a phase (A, else its own at the note) as 8 bits, each a square an octave above the last;

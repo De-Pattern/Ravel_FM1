@@ -3,6 +3,12 @@
 What each release of Ravel adds and fixes. The release workflow puts a version's section at the top of its
 GitHub release; a version with no section here gets its commits listed instead. Newest first.
 
+## 1.50.0
+
+Changed
+- HYBRID FM is back as the third synth engine, as it was in 1.43: 4 operators, 12 algorithms, the MOD ENV, FORMANTS and FSEQ pages, and its factory sounds (FM PIANO, FM BELLS, FM GROWL and the rest). The PIANO is gone in its place, with its ATTACK sample and its four factory sounds.
+- Projects (format 29) and the sound bank (version 12) move forward: a project or a kept sound made with the PIANO (1.44.0 to 1.49.0) loads as HYBRID FM at its defaults, with the rest of the track (filter, envelope, voices, steps) as it was. Projects from before 1.44 load their FM tracks as they were saved. Projects saved by 1.50.0 do not open on older firmware.
+
 ## 1.49.0
 
 From reviews on the firmware hub:

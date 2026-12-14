@@ -1,0 +1,27 @@
+# the PIANO gone again (format 29, bank version 12): a project saved with PIANO tracks (1.44.0 to 1.49.0) loads
+# them as HYBRID FM at its defaults, the rest of the track kept; a sound kept in the bank with the PIANO comes
+# back as HYBRID FM too
+wait 300
+storeput 2 tests/fixtures/format28-piano.proj
+rvload 2
+wait 100
+expect tp 1 ENGINE 2
+expect tp 1 ALGO 0
+expect tp 1 RATIO3 5
+expect tp 1 LEVEL2 70
+expect tp 1 MOD_SUS 32
+expect tp 1 FORM 0
+expect tp 2 ENGINE 2
+expect tp 2 LEVEL2 70
+key 12 down
+wait 400
+expect meter_min 1 0.005
+key 12 up
+wait 300
+storeput 9 tests/fixtures/bank-v11-piano.bank
+bankreload
+bankapply 3 1
+wait 50
+expect tp 3 ENGINE 2
+expect tp 3 LEVEL2 70
+expect tp 3 MOD_SUS 32
