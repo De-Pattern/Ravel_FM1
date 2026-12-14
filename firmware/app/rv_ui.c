@@ -333,7 +333,6 @@ static void msg(const char *s)
     ui.msg_until = plat_ms() + 1400 + (i > 20 ? (uint32_t)(i - 20) * 50u : 0u);   /* (a long one a little longer) */
 }
 
-int rv_preset_is_kit(int i);
 static int track_has_steps(int t)
 {
     int p, i;
@@ -1527,7 +1526,7 @@ static RV_SMALL void kb_set(kb_t k, int v)
     switch (k.kind) {
     case K_TP:
         if (k.id == TP_KIND && v != rv.tp[ui.track][TP_KIND]) {
-            int steps = (is_kit_ui(ui.track) != (v == KIND_PERC) || loop_track_ui(ui.track) != (v == KIND_LOOP)) && track_has_steps(ui.track);
+            int steps = loop_track_ui(ui.track) != (v == KIND_LOOP) && track_has_steps(ui.track);   /* (a kit's steps are kept now) */
             int snd = (ui.snd_edit >> ui.track) & 1u;  /* (a sound changed by hand: KIND makes a new one; v1.23.1) */
             if ((steps || snd) && !confirmed(snd ? CONF_KSND : CONF_KIND, steps && snd ? "TURN AGAIN: SOUND+STEPS"
                                                             : snd ? "TURN AGAIN: NEW SOUND" : "TURN AGAIN: CLEARS STEPS"))
@@ -1579,19 +1578,15 @@ static RV_SMALL void kb_set(kb_t k, int v)
             return;
         }
         if (k.id == TP_ENGINE && rv.tp[ui.track][TP_KIND] == KIND_PERC && v != rv.tp[ui.track][TP_ENGINE]) {
-            int pt = rv.pat_cur[ui.track], p;            /* notes mean nothing to lanes, or lanes to notes: start clean */
-            if (track_has_steps(ui.track) && !confirmed(CONF_MODE, "TURN AGAIN: CLEARS STEPS"))
-                return;
+            int p;                                       /* lanes and notes: the steps kept, turned over */
             rv.tp[ui.track][TP_ENGINE] = (int16_t)v;
             if (!v)                                       /* SINGLE: the machine starts from its own defaults */
                 for (p = TP_S1; p <= TP_S8; p++) {
                     const rv_pinfo *pi = rv_pinfo_track(ui.track, p);
                     rv.tp[ui.track][p] = pi->name ? pi->def : 0;
                 }
-            for (rv.pat_cur[ui.track] = 0; rv.pat_cur[ui.track] < RV_PATTERNS; rv.pat_cur[ui.track]++)
-                rv_pattern_clear(ui.track);
-            rv.pat_cur[ui.track] = (uint8_t)pt;
-            msg(v ? "KIT: STEPS CLEARED" : "SINGLE: STEPS CLEARED");
+            rv_steps_convert(ui.track, v != 0);
+            msg(v ? "KIT: NOTES TO LANES" : "SINGLE: LANES TO NOTES");
             return;
         }
         if (rv_pinfo_track(ui.track, k.id)->fmt == PF_DEST && v != rv.tp[ui.track][k.id]) {   /* a destination: only what can be moved */
@@ -2545,11 +2540,6 @@ static void bank_do(void)
             msg("SLOT EMPTY");
             break;
         }
-        if (rv_bank_is_kit(i) != is_kit_ui(t) && track_has_steps(t) && !ui.save_confirm) {
-            ui.save_confirm = 1;
-            msg("AGAIN: CLEARS STEPS");
-            return;
-        }
         if (rv_bank_apply(t, i)) {
             msg("NOT FOR THIS TRACK");
             break;
@@ -2654,14 +2644,11 @@ static void preset_turn(int d)
     switch (pg->pr) {
     case PR_SOUND:
     case PR_CZSTEP: {                                 /* (the CZ envelope pages: OCT walks the stages, PRESETS the sounds) */
-        int cur = ui.preset_idx[t], i, kit;
+        int cur = ui.preset_idx[t], i;
         int n = d > 0 ? d : -d;
         for (i = 0; i < n; i++)
             cur = sound_step(t, cur, d > 0 ? 1 : -1);
         if (cur < 0)
-            break;
-        kit = cur >= USND ? rv_bank_is_kit(cur - USND) : rv_preset_is_kit(cur);
-        if (kit != is_kit_ui(t) && track_has_steps(t) && !confirmed(CONF_PRESET, "TURN AGAIN: CLEARS STEPS"))
             break;
         if (cur >= USND) {                            /* one of your own: the bank chosen on SAVE > SOUNDS */
             char b[24];
@@ -7096,7 +7083,7 @@ static void leds(void)
         lb |= 1u << B_PLAY;
     if (ui.armed)
         lb |= 1u << B_REC;
-    if (ui.sec == SEC_SEQ || (plat_buttons() & (1u << B_SEQ))) {
+    if (!(plat_buttons() & (1u << B_GLO)) && (ui.sec == SEC_SEQ || (plat_buttons() & (1u << B_SEQ)))) {
         const rv_pattern *p = &rv.pat[t][rv.pat_cur[t] % RV_PATTERNS];
         int kit = is_kit_ui(t), l = ui.lane[t] % RV_LANES;
         uint8_t lit[RV_STEPS / 8] = {0};
@@ -7131,7 +7118,8 @@ static void leds(void)
         if (kit) {
             lk |= 1u << black_keys[2 + l];
         }
-    } else if (ui.sec == SEC_SONG && cur_page()->pic == PIC_MUTES) {   /* lit: the tracks you hear; 9-16: the solos */
+    } else if ((plat_buttons() & (1u << B_GLO)) || (ui.sec == SEC_SONG && cur_page()->pic == PIC_MUTES)) {
+        /* lit: the tracks you hear; 9-16: the solos (on MUTE / SOLO, and on any page while GLO is held) */
         for (i = 0; i < RV_TRACKS; i++) {
             if (!((rv.mute >> i) & 1u) && (!rv.solo || ((rv.solo >> i) & 1u)))
                 lk |= 1u << white_keys[i];

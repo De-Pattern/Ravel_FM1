@@ -945,7 +945,7 @@ A PERC track has two MODEs (EDIT › SOUND, KNOB 2). It starts as a **KIT**: six
 - **P-I:** HARD a harder hit, HAMR a softer mallet, TENS the pitch bend of a tight skin hit hard, DAMP damping, TUNE how the skin is tuned, SIZE the drum's size, POS where it is struck (centre to edge), RING metal that rings on, RVOL and RDEC the snare wires, GRNS and GLEN the maracas' grains and their length, CLSN the two hats touching, AG and AU more or fewer highs, BR the lows, CLOS and GRAB when the hat closes or a hand grabs the cymbal (127: never).
 ### Kits: six drums on one track
 
-A PERC track starts as a **KIT**: six **lanes**, each its own machine with its own sound, all sequenced together on that one track, so a full rhythm takes one track and leaves the others free. The kit's six sounds live inside the track: they are its lanes, not other tracks. (MODE SINGLE turns the track back into one machine played by notes. Changing MODE, or turning a track into or out of a kit by KIND or a preset, starts its steps clean, since notes and lane hits can't read each other; if the track has steps, the first turn only warns, and turning again after a moment does it.)
+A PERC track starts as a **KIT**: six **lanes**, each its own machine with its own sound, all sequenced together on that one track, so a full rhythm takes one track and leaves the others free. The kit's six sounds live inside the track: they are its lanes, not other tracks. (MODE SINGLE turns the track back into one machine played by notes. Changing MODE, or turning a track into or out of a kit by KIND, a preset or a sound of your own, **keeps its steps**, turned over: each lane's hits become a note (kick C4, snare D4, closed hat E4, open hat G4, clap A4, rim C5; several lanes on a step, a chord), and notes become hits on the lane of the nearest of those notes, so a kit turned into notes and back comes back as it was. The steps' timing, velocity, length, chance, ratchets and conditions stay; their locks go, since they were the other kind's settings.)
 
 **Editing a kit: one page per lane.** Each of the six sounds is edited like a track of its own, on EDIT › **LANE 1** to **LANE 6**. On EDIT, **black keys 3–8** jump straight to lanes 1–6 (in other sections they do nothing on a kit) (black keys 1 and 2 stay patterns A and B). A LANE page shows tabs for the six lanes, the lane's machine and family, and every setting it has, in one list like a file browser's details view: the machine's eight parameters, then LEVEL, CHANCE, LENGTH and RATE, each with its bar and value.
 
@@ -1531,7 +1531,7 @@ Without an END row the song loops back to row 1. Give the last row the scene END
 - With **DEPTH** at 0 the clock is straight.
 - **TEMPO IS: FREE** lets it drift like an old drum machine.
 - **Tap tempo:** hold **GLO** and tap black key **1**.
-- **Mute and solo:** hold **GLO** and press white keys **1–8** to mute tracks 1–8, or **9–16** to solo tracks 1–8. From any page.
+- **Mute and solo:** hold **GLO** and press white keys **1–8** to mute tracks 1–8, or **9–16** to solo tracks 1–8. From any page. While GLO is held the keys show them, as on the MUTE / SOLO page: white 1–8 lit for the tracks you hear (dark: muted, or left out of a solo), 9–16 lit for the solos.
 - **The MUTE / SOLO page** (GLO, after the mixers) lays the eight tracks out for bringing parts in and out by hand, no button held: **white keys 1–8 mute and unmute tracks 1–8**, and **9–16 solo them** (or hold **GLO** and press 1–8). **Black key 1** unmutes every track, **black key 2** ends the solo. Each track's tile and its key light while you hear it; a muted track's tile goes dark with MUTE in red and its key goes out, and while anything is soloed the tracks left out go dark too (the soloed ones are outlined, and keys 9–16 light for them). Mutes and solos change at once; scenes store and recall the mutes as before.
 
 <p align="center"><img src="docs/manual/song-mutes.png" alt="MUTE / SOLO: T3 muted, T5 soloed" width="240"></p>
@@ -1590,7 +1590,7 @@ A sound is the track's voice: its kind and engine, every sound setting (source, 
 
 4. **Name it:** on a used slot, **KNOB 2 (CURSOR)** picks a letter position (1–11) and **KNOB 3 (LETTER)** changes the letter (A–Z, 0–9, space and `- + # & ' .`). The cursor is the amber line under the name. The name is kept a moment after you stop turning.
 
-Loading a sound that changes a track between a kit and notes (lanes and notes don't read each other's steps) clears that track's steps, so it asks first: press **SAVE** again.
+Loading a sound that changes a track between a kit and notes keeps its steps, turned over (a kit's hits into notes, or notes into hits; see the kit section).
 
 **A bank that can't be read** (damaged, or saved by a newer Ravel after you went back to an older one) shows empty and is never written over: SAVE, CLEAR and WEFT LIBRARY's SAVE and DELETE say **BANK A UNREADABLE: KEPT** (B, C, D) and change nothing. Choose another bank to keep sounds, and bring the bank back from a backup (below) or with a newer Ravel.
 

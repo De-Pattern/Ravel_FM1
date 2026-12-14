@@ -1778,6 +1778,63 @@ void rv_pattern_clear(int t)
     }
 }
 
+/* a track turned from a kit into notes, or notes into a kit: the steps kept, not cleared (a review on the
+ * firmware hub, v1.48.1). A kit's lane is a note of a pentatonic chord on C4 (kick C, snare D, closed hat E,
+ * open hat G, clap A, rim C5), its lanes on a step a chord (up to four); a note goes back to the lane of
+ * the nearest of those, its chord's notes to theirs, so kit > notes > kit comes back as it was. Timing,
+ * velocity, length, chance, ratchets and conditions stay; the locks go (they meant the other kind's settings) */
+static const int8_t kit_note[RV_LANES] = {0, 2, 4, 7, 9, 12};
+static int note_lane(int n)
+{
+    int l, best = 0, bd = 1000;
+    n -= 60;
+    while (n < -6)
+        n += 12;
+    while (n > 18)
+        n -= 12;
+    for (l = 0; l < RV_LANES; l++) {
+        int d = n > kit_note[l] ? n - kit_note[l] : kit_note[l] - n;
+        if (d < bd) {
+            bd = d;
+            best = l;
+        }
+    }
+    return best;
+}
+RV_SMALL void rv_steps_convert(int t, int to_kit)
+{
+    int pt, i, l, c, n;
+    for (pt = 0; pt < RV_PATTERNS; pt++) {
+        rv_step *p = rv.pat[t & 7][pt].s;
+        rv_kitlock_clear(t, pt, -1, -1);
+        for (i = 0; i < RV_STEPS; i++) {
+            rv_step *s = &p[i];
+            s->lp[0] = s->lp[1] = s->lv[0] = s->lv[1] = 0;
+            if (to_kit) {
+                int m = 1 << note_lane(s->note);
+                for (c = 0; c < 3; c++)
+                    if (s->chord[c])
+                        m |= 1 << note_lane(s->note + s->chord[c]);
+                s->note = (uint8_t)m;
+                s->chord[0] = s->chord[1] = s->chord[2] = 0;
+            } else {
+                int m = s->note & 63;
+                s->chord[0] = s->chord[1] = s->chord[2] = 0;
+                for (n = -1, c = 0, l = 0; l < RV_LANES; l++)
+                    if ((m >> l) & 1) {
+                        if (n < 0)
+                            n = 60 + kit_note[l];
+                        else if (c < 3)
+                            s->chord[c++] = (int8_t)(60 + kit_note[l] - n);
+                    }
+                s->note = (uint8_t)(n < 0 ? 60 : n);
+                if (n < 0)
+                    s->flags &= (uint8_t)~ST_ON;      /* (a step with no lane played nothing) */
+            }
+        }
+    }
+}
+
 static uint32_t tap_last, tap_n;
 static float tap_avg;
 static void tap_tempo_now(void)

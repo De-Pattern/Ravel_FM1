@@ -301,12 +301,8 @@ int rv_bank_apply(int t, int i)
         rv.cz[t & 7] = s->x.cz;
     else if (s->kind == KIND_WEFT)
         rv.weft[t & 7] = s->x.weft;
-    if (was_kit != bank_is_kit(s->kind, s->engine)) {  /* lanes and notes don't read each other's steps */
-        int pt = rv.pat_cur[t & 7];
-        for (rv.pat_cur[t & 7] = 0; rv.pat_cur[t & 7] < RV_PATTERNS; rv.pat_cur[t & 7]++)
-            rv_pattern_clear(t);
-        rv.pat_cur[t & 7] = (uint8_t)pt;
-    }
+    if (was_kit != bank_is_kit(s->kind, s->engine))   /* lanes and notes: the steps kept, turned over */
+        rv_steps_convert(t, bank_is_kit(s->kind, s->engine));
     return 0;
 }
 

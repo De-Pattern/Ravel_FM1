@@ -1,0 +1,34 @@
+# GLO held, on any page: the keys show the mutes as MUTE / SOLO does (a review on the firmware hub): white 1-8
+# lit for the tracks you hear, dark for the muted; 9-16 lit for the solos
+wait 300
+tap EDIT
+wait 100
+press GLO
+wait 50
+key 2 down
+wait 50
+key 2 up
+wait 100
+expect keylit 0 1
+expect keylit 2 0
+expect keylit 4 1
+key 14 down
+wait 50
+key 14 up
+wait 100
+expect keylit 14 1
+expect keylit 0 1
+expect keylit 2 0
+expect keylit 4 0
+key 14 down
+wait 50
+key 14 up
+wait 50
+key 2 down
+wait 50
+key 2 up
+wait 100
+release GLO
+wait 100
+expect keylit 2 0
+expect keylit 0 0

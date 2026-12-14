@@ -335,7 +335,6 @@ static const rv_preset presets[] = {
 
 int rv_preset_count(void) { return NPRESETS; }
 const char *rv_preset_name(int i) { return i >= 0 && i < NPRESETS ? presets[i].name : ""; }
-int rv_preset_is_kit(int i) { return i >= 0 && i < NPRESETS && presets[i].kind == KIND_PERC && presets[i].engine == 1; }
 int rv_preset_kind(int i) { return i >= 0 && i < NPRESETS ? presets[i].kind : -1; }
 
 /* KIND changed on the track: its defaults (a PERC track starts as a KIT; a synth keeps its engine),
@@ -348,12 +347,13 @@ void rv_track_set_kind(int t, int kind)
     rv_track_defaults(t, kind, eng);
     if (kind == KIND_WEFT)                            /* WEFT: starts from its first patch */
         weft_preset_apply(t, 0);
-    if (was_kit != (kind == KIND_PERC) || was_loop != (kind == KIND_LOOP)) {   /* (a LOOP track's steps are trigs: start clean) */
+    if (was_loop != (kind == KIND_LOOP)) {           /* (a LOOP track's steps are trigs: start clean) */
         int pt = rv.pat_cur[t & 7];
         for (rv.pat_cur[t & 7] = 0; rv.pat_cur[t & 7] < RV_PATTERNS; rv.pat_cur[t & 7]++)
             rv_pattern_clear(t);
         rv.pat_cur[t & 7] = (uint8_t)pt;
-    }
+    } else if (was_kit != (kind == KIND_PERC))       /* a kit's lanes and notes: the steps kept, turned over */
+        rv_steps_convert(t, kind == KIND_PERC);
 }
 
 /* the sends into the buses: a preset leaves them as they were, so no effect starts running because a
@@ -374,12 +374,8 @@ void rv_preset_apply(int t, int i)
         int was_kit = rv.tp[t & 7][TP_KIND] == KIND_PERC && rv.tp[t & 7][TP_ENGINE] == 1;
         int is_kit = presets[i].kind == KIND_PERC && presets[i].engine == 1;
         rv_track_defaults(t, presets[i].kind, presets[i].engine);
-        if (was_kit != is_kit) {                      /* lanes and notes don't read each other's steps */
-            int pt = rv.pat_cur[t & 7];
-            for (rv.pat_cur[t & 7] = 0; rv.pat_cur[t & 7] < RV_PATTERNS; rv.pat_cur[t & 7]++)
-                rv_pattern_clear(t);
-            rv.pat_cur[t & 7] = (uint8_t)pt;
-        }
+        if (was_kit != is_kit)                       /* lanes and notes: the steps kept, turned over */
+            rv_steps_convert(t, is_kit);
     }
     if (presets[i].kind == KIND_PERC && presets[i].engine == 1) {   /* a kit: its lanes' machines */
         unsigned k;

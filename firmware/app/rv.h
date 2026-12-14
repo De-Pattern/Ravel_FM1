@@ -518,6 +518,7 @@ int rv_kitlock_find(int t, int pat, int step, int lane, int field);   /* index, 
 int rv_kitlock_set(int t, int pat, int step, int lane, int field, int v);   /* 0: the table is full */
 void rv_kitlock_clear(int t, int pat, int step, int lane);
 void rv_step_move(int t, int from, int to);
+void rv_steps_convert(int t, int to_kit);         /* a kit's steps into notes, or notes into a kit's lanes (kept, not cleared) */
 int ui_hit(int x, int y);                        /* the emulator's FULL CONTROL (not on the FM-1): what is at (x, y) */
 int ui_web(int op, int a, int b, int c);         /* ... and what the mouse does there that a knob can't in one move */
 int ui_web_nlist(void);       /* a step and its locks to another place (from: left empty) */

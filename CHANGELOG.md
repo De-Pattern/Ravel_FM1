@@ -3,6 +3,16 @@
 What each release of Ravel adds and fixes. The release workflow puts a version's section at the top of its
 GitHub release; a version with no section here gets its commits listed instead. Newest first.
 
+## 1.49.0
+
+From reviews on the firmware hub:
+
+Added
+- The mutes on the keys from any page: while GLO is held, white keys 1–8 light for the tracks you hear (dark when muted, or left out of a solo) and 9–16 for the solos, as on the MUTE / SOLO page.
+
+Changed
+- Turning a track from a kit into notes, or notes into a kit (by KIND, MODE, a preset or a sound of your own), keeps its steps instead of clearing them: each lane's hits become a note (kick C4, snare D4, closed hat E4, open hat G4, clap A4, rim C5; several on a step, a chord), and notes become hits on the nearest lane, so kit to notes and back comes back as it was. Timing, velocity, length, chance, ratchets and conditions stay; locks go. No more "turn again" for it.
+
 ## 1.48.0
 
 Added
